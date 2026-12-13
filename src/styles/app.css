@@ -92,6 +92,10 @@
   color-scheme: dark;
 }
 
+/* ---------- Échelle des tailles de police ----------
+   N'utiliser que ces tailles : 11 (étiquettes en capitales), 12 (petit), 13 (secondaire), 14 (interface),
+   15 (texte courant), 16, 18 (titres de bloc), 22, 28 (titres de page), 36 (grands chiffres). */
+
 /* ---------- Base ---------- */
 * {
   box-sizing: border-box;
@@ -122,7 +126,7 @@ h3 {
 }
 
 h1 {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
 }
 
@@ -223,7 +227,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 750;
   letter-spacing: -0.03em;
   padding: 0 8px 18px;
@@ -545,7 +549,7 @@ kbd {
 
 .bloc h2 {
   margin: 0 0 12px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 650;
 }
 
@@ -1348,7 +1352,7 @@ p.message-erreur::before {
 
 .entete-note h1 {
   margin: 4px 0 8px;
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1.25;
 }
 
@@ -1386,7 +1390,7 @@ p.message-erreur::before {
 
 .entete-accueil h1 {
   margin: 2px 0 6px;
-  font-size: 32px;
+  font-size: 28px;
 }
 
 .entete-accueil p {
@@ -1603,7 +1607,7 @@ p.message-erreur::before {
 
 .courbe-valeur {
   fill: var(--sombre-texte);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1631,7 +1635,7 @@ p.message-erreur::before {
   color: var(--texte);
   border: 1px solid var(--bordure);
   box-shadow: var(--ombre-haute);
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
   animation: apparition 0.18s var(--courbe);
 }
@@ -1652,7 +1656,7 @@ p.message-erreur::before {
 .tableau-sombre th {
   text-align: left;
   font-weight: 500;
-  font-size: 12.5px;
+  font-size: 13px;
   padding: 8px 10px;
 }
 
@@ -1948,7 +1952,7 @@ p.message-erreur::before {
 
 .bouton-large {
   padding: 11px 24px;
-  font-size: 15.5px;
+  font-size: 15px;
   border-radius: 11px;
 }
 
@@ -1997,7 +2001,7 @@ input[type="radio"] {
 .tableau th {
   color: var(--texte-doux);
   font-weight: 500;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .tableau tbody tr:last-child td {
@@ -2157,7 +2161,7 @@ input[type="radio"] {
 }
 
 .terme {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.3;
@@ -2989,7 +2993,7 @@ summary.callout-titre {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -3012,7 +3016,7 @@ summary.callout-titre {
 }
 
 .question-sujet .enonce {
-  font-size: 17px;
+  font-size: 18px;
   margin: 8px 0 10px;
 }
 
@@ -3048,7 +3052,7 @@ summary.callout-titre {
 }
 
 .note-copie {
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 700;
 }
 
@@ -3224,7 +3228,7 @@ summary.callout-titre {
   margin: 0 6px;
   min-width: 150px;
   text-align: center;
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .legende-calendrier {
@@ -3344,7 +3348,7 @@ summary.callout-titre {
 .eval-jour,
 .tache-jour {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
   padding: 2px 6px;
   border-radius: 5px;
@@ -4436,8 +4440,33 @@ summary.callout-titre {
     background 0.12s;
 }
 
+/* Dossier : le bouton « … » est posé sur la ligne du dossier (hors de <summary>) */
+.dossier-arbre {
+  position: relative;
+}
+
+.dossier-chapitre {
+  margin-left: 12px;
+}
+
+.dossier-chapitre > .chapitre {
+  margin-left: 0;
+}
+
+.dossier-arbre > details > summary {
+  min-height: 34px; /* même hauteur qu'avant, quand le bouton était dans la ligne */
+  padding-right: 34px;
+}
+
+.dossier-arbre > .actions-arbre {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+}
+
 .ligne-arbre:hover .actions-arbre,
-.arbre summary:hover .actions-arbre,
+.dossier-arbre:has(> details > summary:hover) > .actions-arbre,
+.dossier-arbre > .actions-arbre:hover,
 .actions-arbre:focus-visible {
   opacity: 1;
 }
@@ -4458,7 +4487,7 @@ summary.callout-titre {
   flex: 1;
   min-width: 0;
   padding: 3px 7px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .lien-corbeille {
@@ -4488,7 +4517,7 @@ summary.callout-titre {
   border-radius: 6px;
   background: none;
   color: var(--texte);
-  font-size: 13.5px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
@@ -4540,7 +4569,7 @@ summary.callout-titre {
 
 .fenetre-corps label {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .fenetre-corps p {
@@ -4566,7 +4595,7 @@ summary.callout-titre {
 
 .choix-modele legend {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: 14px;
   margin-bottom: 6px;
 }
 
@@ -4711,7 +4740,7 @@ summary.callout-titre {
   background: none;
   color: var(--texte);
   text-align: left;
-  font-size: 13.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -4724,7 +4753,7 @@ summary.callout-titre {
   align-items: center;
   gap: 5px;
   margin-right: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--texte-doux);
 }
 
@@ -4775,7 +4804,7 @@ summary.callout-titre {
 
 .cm-entete-yaml,
 .cm-entete-yaml * {
-  font-size: 12.5px !important;
+  font-size: 13px !important;
   font-weight: 400 !important;
   font-family: Consolas, "Cascadia Mono", monospace !important;
   color: var(--texte-doux) !important;
@@ -5250,7 +5279,7 @@ summary.callout-titre {
 }
 
 .reponse-carte {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
   color: var(--succes);
   line-height: 1.4;
