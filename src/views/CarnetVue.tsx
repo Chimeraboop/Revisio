@@ -116,7 +116,7 @@ export default function CarnetVue({ reglages, onOuvrirNote }: Props) {
       )}
 
       <div className="rangee bloc">
-        <select value={matiere} onChange={(e) => setMatiere(e.target.value)}>
+        <select aria-label="Matière" value={matiere} onChange={(e) => setMatiere(e.target.value)}>
           <option value="">Toutes les matières</option>
           {matieres.map((m) => (
             <option key={m} value={m}>

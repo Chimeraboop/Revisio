@@ -361,7 +361,9 @@ export default function AccueilVue({ indexation, onSeanceDuJour, onPlanning, onR
                 <th>Type</th>
                 <th>Chapitre</th>
                 <th>Erreurs</th>
-                <th aria-label="Action" />
+                <th>
+                  <span className="sr-only">Action</span>
+                </th>
               </tr>
             </thead>
             <tbody>

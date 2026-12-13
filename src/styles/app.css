@@ -9,7 +9,8 @@
   --bordure: #e4e4e7;
   --bordure-forte: #d4d4d8;
   --texte: #18181b;
-  --texte-doux: #71717a;
+  /* #62626a : contraste ≥ 4,5:1 même sur le fond du menu (#ececee) et au survol */
+  --texte-doux: #62626a;
   --accent: #18181b;
   --accent-texte: #ffffff;
   /* Blocs sombres (cartes de chiffres, graphiques, tableaux) */
@@ -18,7 +19,7 @@
   --sombre-texte: #fafafa;
   --sombre-doux: #a1a1aa;
   --sombre-ligne: rgba(255, 255, 255, 0.1);
-  --succes: #16a34a;
+  --succes: #15803d; /* vert foncé : lisible sur blanc et sur les pastilles vertes */
   --alerte: #ca8a04;
   --danger: #dc2626;
   --surlignage: #fff1a8;
@@ -281,9 +282,9 @@ button {
 .lien-nav.actif::before {
   content: "";
   position: absolute;
-  left: -12px;
-  top: 8px;
-  bottom: 8px;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background: var(--accent);
@@ -822,6 +823,7 @@ p.message-erreur::before {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 24px;
   border: none;
   background: none;
   padding: 0;
@@ -1389,6 +1391,12 @@ p.message-erreur::before {
 
 .entete-accueil p {
   margin: 0;
+}
+
+/* Le bouton d'export garde sa ligne (fenêtre étroite) */
+.entete-accueil > .bouton {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .entete-accueil .texte-doux::first-letter {
@@ -1959,7 +1967,18 @@ p.message-erreur::before {
 .case {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+}
+
+/* Cases à cocher et boutons radio : à la couleur d'accent, assez grands pour être cliqués facilement */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 3px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 .tableau {
@@ -3317,8 +3336,9 @@ summary.callout-titre {
   font-weight: 600;
   padding: 0 6px;
   border-radius: 999px;
-  color: var(--succes);
-  background: color-mix(in srgb, var(--statut-bon) 14%, transparent);
+  /* Teinte poussée vers le texte : lisible sur la pastille, en clair comme en sombre */
+  color: color-mix(in srgb, var(--succes) 80%, var(--texte));
+  background: color-mix(in srgb, var(--statut-bon) 12%, transparent);
 }
 
 .eval-jour,
@@ -3339,7 +3359,18 @@ summary.callout-titre {
   gap: 4px;
   font-weight: 600;
   color: #fff;
-  background: var(--couleur, var(--accent));
+  /* Teinte assombrie : texte blanc lisible (≥ 4,5:1) quelle que soit la matière */
+  background: color-mix(in srgb, var(--couleur, var(--accent)) 62%, #000);
+}
+
+.eval-jour > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendrier-rangee {
+  display: contents;
 }
 
 .eval-jour svg {
