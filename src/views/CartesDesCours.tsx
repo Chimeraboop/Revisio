@@ -65,7 +65,7 @@ export default function CartesDesCours({ onReglagesModifies }: Props) {
         quelques QCM, chacune justifiée par une phrase de ta note. Les textes à trous et listes à remettre dans l'ordre de
         cette note quittent alors tes révisions (ton historique est gardé). Le vocabulaire et les schémas ne changent pas.
       </p>
-      <div className="progression bloc-haut" role="progressbar" aria-valuenow={pourcentage} aria-valuemin={0} aria-valuemax={100}>
+      <div className="progression bloc-haut" role="progressbar" aria-label="Notes déjà traitées" aria-valuenow={pourcentage} aria-valuemin={0} aria-valuemax={100}>
         <div className="progression-barre" style={{ width: `${pourcentage}%` }} />
       </div>
       <p className="petit">

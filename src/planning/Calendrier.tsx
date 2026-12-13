@@ -86,12 +86,18 @@ export default function Calendrier({ plan, evaluations, activite, aujourdhui, ch
       </div>
 
       <div className="calendrier-grille" role="grid" aria-label={`Planning de ${nomMois(mois)}`}>
-        {JOURS.map((j) => (
-          <div key={j} className="calendrier-jour-semaine" role="columnheader">
-            {j}
-          </div>
-        ))}
-        {jours.map((jour, i) => {
+        <div className="calendrier-rangee" role="row">
+          {JOURS.map((j) => (
+            <div key={j} className="calendrier-jour-semaine" role="columnheader">
+              {j}
+            </div>
+          ))}
+        </div>
+        {/* Une rangée par semaine (role="row", sans effet sur la mise en page) */}
+        {Array.from({ length: Math.ceil(jours.length / 7) }, (_, s) => (
+        <div key={s} className="calendrier-rangee" role="row">
+        {jours.slice(s * 7, s * 7 + 7).map((jour, j) => {
+          const i = s * 7 + j;
           const evs = evalsParJour.get(jour) ?? [];
           const taches = etiquettesDuJour(parJour.get(jour));
           const faites = jour <= aujourdhui ? (reponses.get(jour) ?? 0) : 0;
@@ -125,7 +131,7 @@ export default function Calendrier({ plan, evaluations, activite, aujourdhui, ch
               </span>
               {evs.map((ev) => (
                 <span key={ev.id} className="eval-jour" style={{ "--couleur": couleurMatiere(ev.matiere) } as React.CSSProperties}>
-                  <GraduationCap size={12} aria-hidden /> {ev.titre}
+                  <GraduationCap size={12} aria-hidden /> <span>{ev.titre}</span>
                 </span>
               ))}
               {taches.slice(0, evs.length ? 2 : 3).map((t) => (
@@ -139,6 +145,8 @@ export default function Calendrier({ plan, evaluations, activite, aujourdhui, ch
             </button>
           );
         })}
+        </div>
+        ))}
       </div>
     </div>
   );
