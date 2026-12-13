@@ -16,6 +16,7 @@ import {
   NotebookPen,
   Search,
   Settings,
+  Share2,
   Sparkles,
   Globe,
 } from "lucide-react";
@@ -33,6 +34,7 @@ import DiscussionVue from "./discussion/DiscussionVue";
 import CarnetVue from "./views/CarnetVue";
 import CartesMentalesVue from "./views/CartesMentalesVue";
 import EspaceWebVue from "./views/EspaceWebVue";
+import GrapheVue from "./views/GrapheVue";
 import ExercicesVue from "./views/ExercicesVue";
 import GuideDemarrage from "./views/GuideDemarrage";
 import NotesVue from "./views/NotesVue";
@@ -61,6 +63,7 @@ type Vue =
   | "photos"
   | "web"
   | "notes"
+  | "graphe"
   | "recherche"
   | "reglages"
   | "rapport";
@@ -98,6 +101,7 @@ const NAVIGATION: { groupe: string; liens: LienNav[] }[] = [
     groupe: "Ressources",
     liens: [
       { vue: "notes", libelle: "Notes", icone: BookOpen },
+      { vue: "graphe", libelle: "Graphe des cours", icone: Share2 },
       { vue: "web", libelle: "Espace web", icone: Globe },
     ],
   },
@@ -374,6 +378,8 @@ export default function App() {
           <RapportVue onRetour={() => setVue("accueil")} />
         ) : vue === "web" ? (
           <EspaceWebVue />
+        ) : vue === "graphe" ? (
+          <GrapheVue onOuvrirNote={(chemin) => ouvrirNote(chemin)} indexation={indexation} />
         ) : vue === "podcasts" ? (
           <PodcastsVue onOuvrirNote={(chemin) => ouvrirNote(chemin)} onReglages={() => setVue("reglages")} />
         ) : vue === "videos" ? (
