@@ -261,16 +261,20 @@ export default function ArbreNotes(props: Props) {
   const dossierArbre = (d: Noeud, profondeur: number) => {
     if (f && !contient(d)) return null;
     const contientActif = !!cheminActif?.startsWith(d.chemin + "/");
+    // Le bouton « … » est à côté de <details>, pas dans <summary> : un bouton dans un autre élément
+    // cliquable gêne le clavier et les lecteurs d'écran. Le CSS le place sur la ligne du dossier.
     return (
-      <details key={d.chemin} className={profondeur === 0 ? "matiere" : "chapitre"} open={!!f || contientActif || undefined}>
-        <summary onContextMenu={(e) => ouvrirMenu(e, d.chemin, true)}>
-          <Folder size={14} className="icone" aria-hidden />
-          {renommage === d.chemin ? champRenommage(d.chemin, d.nom) : <span className="nom-dossier">{d.nom}</span>}
-          {boutonActions(d.chemin, true)}
-        </summary>
-        <ul>{d.notes.map(ligne)}</ul>
-        {d.dossiers.map((s) => dossierArbre(s, profondeur + 1))}
-      </details>
+      <div key={d.chemin} className={"dossier-arbre" + (profondeur === 0 ? "" : " dossier-chapitre")}>
+        <details className={profondeur === 0 ? "matiere" : "chapitre"} open={!!f || contientActif || undefined}>
+          <summary onContextMenu={(e) => ouvrirMenu(e, d.chemin, true)}>
+            <Folder size={14} className="icone" aria-hidden />
+            {renommage === d.chemin ? champRenommage(d.chemin, d.nom) : <span className="nom-dossier">{d.nom}</span>}
+          </summary>
+          <ul>{d.notes.map(ligne)}</ul>
+          {d.dossiers.map((s) => dossierArbre(s, profondeur + 1))}
+        </details>
+        {renommage !== d.chemin && boutonActions(d.chemin, true)}
+      </div>
     );
   };
 
