@@ -779,6 +779,11 @@ pub fn arbre(etat: State<Etat>) -> Result<navigation::Arbre, String> {
     navigation::arbre(&etat.db.lock().unwrap()).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+pub fn graphe_notes(etat: State<Etat>) -> Result<navigation::Graphe, String> {
+    navigation::graphe(&etat.db.lock().unwrap()).map_err(|e| e.to_string())
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Note {

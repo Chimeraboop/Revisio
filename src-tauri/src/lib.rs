@@ -257,6 +257,7 @@ pub fn run() {
             commandes::reindexer,
             commandes::statistiques,
             commandes::arbre,
+            commandes::graphe_notes,
             commandes::note,
             commandes::resoudre_lien,
             commandes::lire_fichier_vault,

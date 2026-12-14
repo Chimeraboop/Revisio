@@ -216,6 +216,103 @@ fn meilleur(candidats: Vec<String>, dossier_source: &str) -> Option<String> {
     })
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoeudGraphe {
+    pub chemin: String,
+    pub titre: String,
+    pub matiere: Option<String>,
+    pub chapitre: Option<String>,
+    pub genre: String,
+    /// État FSRS (JSON) de chaque carte active tirée de la note ; `None` = jamais révisée.
+    pub cartes: Vec<Option<String>>,
+}
+
+#[derive(Debug, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LienGraphe {
+    pub source: String,
+    pub cible: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Graphe {
+    pub noeuds: Vec<NoeudGraphe>,
+    /// Liens `[[...]]` entre notes, résolus comme dans `resoudre` ; sans doublons ni boucles.
+    pub liens: Vec<LienGraphe>,
+}
+
+/// Toutes les notes et les liens qui les relient, pour la vue « Graphe » (comme celle d'Obsidian).
+pub fn graphe(conn: &Connection) -> rusqlite::Result<Graphe> {
+    let mut noeuds: Vec<NoeudGraphe> = conn
+        .prepare("SELECT chemin, titre, matiere, chapitre, genre FROM notes ORDER BY chemin")?
+        .query_map([], |r| {
+            Ok(NoeudGraphe {
+                chemin: r.get(0)?,
+                titre: r.get(1)?,
+                matiere: r.get(2)?,
+                chapitre: r.get(3)?,
+                genre: r.get(4)?,
+                cartes: vec![],
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+
+    let index: std::collections::HashMap<String, usize> =
+        noeuds.iter().enumerate().map(|(i, n)| (n.chemin.clone(), i)).collect();
+    let mut req = conn.prepare("SELECT note_chemin, etat_fsrs FROM cartes WHERE active = 1 AND suspendue = 0")?;
+    let cartes = req.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)))?;
+    for carte in cartes {
+        let (chemin, etat) = carte?;
+        if let Some(&i) = index.get(&chemin) {
+            noeuds[i].cartes.push(etat);
+        }
+    }
+
+    // Résolution en mémoire (une requête par lien serait lente sur un gros vault).
+    let mut par_nom: std::collections::HashMap<String, Vec<String>> = std::collections::HashMap::new();
+    let mut par_chemin: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for (nom, chemin) in conn
+        .prepare("SELECT nom, chemin FROM notes")?
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?
+    {
+        par_nom.entry(nom.to_lowercase()).or_default().push(chemin.clone());
+        par_chemin.insert(chemin.to_lowercase(), chemin);
+    }
+
+    let mut vus = std::collections::HashSet::new();
+    let mut liens = vec![];
+    let mut req = conn.prepare("SELECT n.chemin, l.cible FROM liens l JOIN notes n ON n.id = l.source_id")?;
+    let lignes = req.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+    for ligne in lignes {
+        let (source, cible) = ligne?;
+        let cible = cible.trim().trim_start_matches('/');
+        let sans_md = cible.strip_suffix(".md").unwrap_or(cible);
+        let dossier_source = source.rsplit_once('/').map(|(d, _)| d).unwrap_or("");
+        let trouve = if sans_md.contains('/') {
+            par_chemin.get(&format!("{sans_md}.md").to_lowercase()).cloned()
+        } else {
+            None
+        }
+        .or_else(|| {
+            let nom = sans_md.rsplit('/').next().unwrap_or(sans_md).to_lowercase();
+            par_nom.get(&nom).and_then(|c| meilleur(c.clone(), dossier_source))
+        });
+        let Some(cible) = trouve else { continue };
+        if cible == source {
+            continue;
+        }
+        // Un lien A→B et un lien B→A ne font qu'un trait.
+        let cle = if source < cible { (source.clone(), cible.clone()) } else { (cible.clone(), source.clone()) };
+        if vus.insert(cle) {
+            liens.push(LienGraphe { source, cible });
+        }
+    }
+    Ok(Graphe { noeuds, liens })
+}
+
 /// Lien `obsidian://open?vault=...&file=...` (chemin sans « .md », tout encodé).
 pub fn url_obsidian(nom_vault: &str, chemin: &str) -> String {
     let fichier = chemin.strip_suffix(".md").unwrap_or(chemin);
@@ -282,6 +379,29 @@ mod tests {
         assert_eq!(f.tags, vec!["svt", "méiose"]);
         let s = fiche(&conn, "Spé SVT/Chapitre 3 - La méiose/La méiose (schéma).excalidraw.md").unwrap().unwrap();
         assert_eq!(s.legendes, vec!["Cellule mère (2n)", "Gamètes (n)"]);
+    }
+
+    #[test]
+    fn graphe_des_notes() {
+        let g = graphe(&base_exemple()).unwrap();
+        assert!(g.noeuds.iter().any(|n| n.titre == "La méiose dans le cycle reproductif"));
+        let cours = "Spé SVT/Chapitre 3 - La méiose/La méiose dans le cycle reproductif.md";
+        let fiche = "Spé SVT/Chapitre 3 - La méiose/Fiche de synthèse - Chapitre 3 La méiose.md";
+        assert!(g
+            .liens
+            .iter()
+            .any(|l| (l.source == fiche && l.cible == cours) || (l.source == cours && l.cible == fiche)));
+        // Ni boucle, ni lien vers une image, ni doublon.
+        assert!(g.liens.iter().all(|l| l.source != l.cible && l.cible.ends_with(".md")));
+        let mut paires: Vec<_> = g
+            .liens
+            .iter()
+            .map(|l| if l.source < l.cible { (&l.source, &l.cible) } else { (&l.cible, &l.source) })
+            .collect();
+        let avant = paires.len();
+        paires.sort();
+        paires.dedup();
+        assert_eq!(avant, paires.len());
     }
 
     #[test]

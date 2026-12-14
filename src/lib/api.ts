@@ -828,6 +828,20 @@ export interface Cible {
   genre: "note" | "fichier";
 }
 
+/** Notes et liens `[[...]]` qui les relient (écran « Graphe »). */
+export interface GrapheNotes {
+  noeuds: {
+    chemin: string;
+    titre: string;
+    matiere: string | null;
+    chapitre: string | null;
+    genre: GenreNote;
+    /** État FSRS de chaque carte tirée de la note (`null` : jamais révisée). */
+    cartes: (string | null)[];
+  }[];
+  liens: { source: string; cible: string }[];
+}
+
 export interface ResultatRecherche {
   chemin: string;
   titre: string;
@@ -886,6 +900,7 @@ export const api = {
   reindexer: () => invoke<void>("reindexer"),
   statistiques: () => invoke<Statistiques>("statistiques"),
   arbre: () => invoke<Arbre>("arbre"),
+  grapheNotes: () => invoke<GrapheNotes>("graphe_notes"),
   note: (chemin: string) => invoke<Note>("note", { chemin }),
   resoudreLien: (cible: string, source: string | null) => invoke<Cible | null>("resoudre_lien", { cible, source }),
   lireFichierVault: (chemin: string) => invoke<ArrayBuffer>("lire_fichier_vault", { chemin }),
